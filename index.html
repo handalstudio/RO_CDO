@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-brands/css/uicons-brands.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7A1E1E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Rekap Operasional — Fried Chicken</title>
+<style>
+:root{
+--ink:#2B2118;--ink-soft:#6B5D4F;--ink-faint:#A89A87;
+--brand:#7A1E1E;--brand-deep:#5E1414;
+--gold:#D9A116;--gold-deep:#B8850C;
+--paper:#F7F2E7;--card:#FFFEFA;--line:#E6DDCA;--line-soft:#EFE8D7;
+--credit:#7A1E1E;--debit:#3D6B4F;--wa:#1FAE5A;
+--radius:14px;--radius-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:'tnum' 1;}
+.app{max-width:440px;margin:0 auto;padding:16px 16px 50px}
+/* Masthead */
+.masthead{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px}
+.brandmark{display:flex;flex-direction:column;gap:3px}
+.brandmark .eyebrow{font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:var(--brand);font-weight:600}
+.brandmark h1{font-size:21px;font-weight:600;letter-spacing:-0.02em;line-height:1.05}
+.brandmark .date{font-size:11.5px;color:var(--ink-soft);margin-top:5px}
+.masthead-actions{display:flex;gap:7px;align-items:flex-start;margin-top:2px;flex-shrink:0}
+.btn-setting{appearance:none;background:none;border:1px solid var(--line);color:var(--ink-soft);font-size:14px;padding:6px 10px;border-radius:999px;cursor:pointer;display:flex;align-items:center;transition:all .15s ease;font-family:inherit}
+.btn-setting:hover{border-color:var(--brand);color:var(--brand)}
+/* Status badge */
+.status-bar{display:flex;align-items:center;gap:7px;margin-bottom:14px;min-height:24px}
+.badge-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;}
+.badge-status.belum{background:#fdeaea;color:var(--brand);}
+.badge-status.sudah{background:#e3f5ea;color:#1d7a4d;}
+.badge-status.kosong{display:none}
+/* [BARU] Backup reminder banner — persisten sampai user backup, bukan toast sekejap */
+.backup-banner{display:flex;align-items:center;gap:8px;background:#FCEFC7;border:1px solid #EBD79A;color:#7A5A12;font-size:11.5px;font-weight:500;padding:10px 12px;border-radius:10px;margin-bottom:14px;cursor:pointer;transition:border-color .15s ease;}
+.backup-banner:hover{border-color:var(--gold-deep)}
+.backup-banner i{font-size:14px;flex-shrink:0}
+.backup-banner span#backup-banner-text{flex:1;line-height:1.4}
+.backup-banner .backup-banner-arrow{font-size:13px;opacity:.6}
+/* Hero */
+.hero{background:var(--brand);color:#fff;border-radius:var(--radius);padding:16px 18px 16px;margin-bottom:14px;position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(255,255,255,0.06),transparent 70%);}
+.hero .label{font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;opacity:0.75;font-weight:500}
+.hero .saldo{font-size:30px;font-weight:600;letter-spacing:-0.025em;line-height:1;margin-top:8px;padding-bottom:10px;border-bottom:2px solid var(--gold)}
+.hero .saldo .rp{font-size:18px;font-weight:500;opacity:0.7;margin-right:4px;letter-spacing:0}
+.hero .meta{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;position:relative}
+.hero .petugas-wrap{display:flex;flex-direction:column;gap:2px}
+.hero .petugas-wrap .k{font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;opacity:0.6}
+.hero .petugas-wrap .v{font-size:13px;font-weight:500}
+.hero .count{font-size:11px;opacity:0.7}
+/* [BARU] Saldo awal info di hero */
+.hero .saldo-awal-info{font-size:11.5px;opacity:0.92;margin-top:7px;display:flex;align-items:center;gap:5px;}
+.hero .saldo-awal-info .sai-label{letter-spacing:0.1em;text-transform:uppercase;font-weight:700;}
+.hero .saldo-awal-info .sai-val{font-weight:600;}
+/* Duo metric */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
+.metric .k{font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;display:flex;align-items:center;gap:5px}
+.metric .v{font-size:16px;font-weight:600;letter-spacing:-0.02em;margin-top:6px}
+.metric .v .rp{font-size:11px;font-weight:500;color:var(--ink-faint);margin-right:3px}
+.metric.debit .v{color:var(--debit)}
+.metric.kredit .v{color:var(--credit)}
+.dot{width:6px;height:6px;border-radius:999px;display:inline-block}
+.dot.d{background:var(--debit)}.dot.k{background:var(--credit)}
+/* Section heads */
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sec-head .num{font-size:10px;font-weight:700;color:var(--gold-deep);letter-spacing:0.05em}
+.sec-head .ttl{font-size:13px;font-weight:600;letter-spacing:-0.01em}
+.sec-head .rule{flex:1;height:1px;background:var(--line)}
+.sec-head .badge{font-size:10px;color:var(--ink-faint);font-weight:500}
+/* Form */
+.form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:30px}
+.edit-banner{display:none;align-items:center;gap:7px;background:#FCEFC7;border:1px solid #EBD79A;color:#7A5A12;font-size:11px;font-weight:500;padding:8px 11px;border-radius:8px;margin-bottom:14px;}
+.field{margin-bottom:13px}
+.field:last-of-type{margin-bottom:0}
+.field label{font-size:10.5px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:block;margin-bottom:6px}
+.field input,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;color:var(--ink);font-family:inherit;transition:border-color .15s ease;}
+/* [BARU] Tampilan input yang dinonaktifkan (mis. Kredit ikut terkunci saat Debit sudah diisi) */
+.field input:disabled{background:var(--paper);color:var(--ink-faint);cursor:not-allowed;}
+/* [BARU] Pill pilihan Petugas — daftar tertutup, satu tap langsung terpilih */
+.petugas-pills{display:flex;gap:8px;flex-wrap:wrap}
+.petugas-pill{font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink-soft);font-family:inherit;transition:all .15s ease;}
+.petugas-pill:hover{border-color:var(--brand)}
+.petugas-pill.aktif{background:var(--brand);color:#fff;border-color:var(--brand)}
+.petugas-empty{font-size:12.5px;color:var(--ink-soft);line-height:1.5;background:#FCEFC7;border:1px solid #EBD79A;border-radius:8px;padding:10px 12px;}
+/* [BARU] Hint generik untuk menjelaskan kenapa sebuah tombol nonaktif (pola sama dengan .wa-locked-hint) */
+.field-hint{font-size:11px;color:var(--brand);margin-top:9px;text-align:center}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--brand)}
+.field input::placeholder,.field textarea::placeholder{color:var(--ink-faint);opacity:.5}
+.field textarea{resize:none;height:54px;line-height:1.4}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.btn{width:100%;padding:13px;border-radius:9px;font-size:13.5px;font-weight:600;letter-spacing:0.01em;cursor:pointer;border:none;font-family:inherit;transition:all .15s ease;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btn-primary{background:var(--brand);color:#fff;margin-top:6px}
+.btn-primary:hover{background:var(--brand-deep)}
+.btn-primary:active{transform:scale(0.99)}
+.btn-ghost{background:none;color:var(--ink-soft);border:1px solid var(--line);margin-top:8px}
+.btn-ghost:hover{border-color:var(--ink-soft)}
+/* Entry list */
+.entry-list{display:flex;flex-direction:column}
+.entry{padding:15px 2px;border-bottom:1px solid var(--line-soft);position:relative;transition:background .15s ease}
+.entry:first-child{padding-top:2px}
+.entry.editing{background:#FCEFC7;margin:0 -10px;padding-left:12px;padding-right:12px;border-radius:8px;border-bottom-color:transparent}
+.entry .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.entry .idx{font-size:10px;color:var(--ink-faint);font-weight:600;letter-spacing:0.05em;flex-shrink:0;width:26px}
+.entry .body{flex:1;min-width:0}
+.entry .subject{font-size:14.5px;font-weight:600;letter-spacing:-0.01em}
+.entry .detail{font-size:12.5px;color:var(--ink-soft);margin-top:2px;line-height:1.4}
+.entry .saldo-tag{font-size:13px;font-weight:700;color:var(--gold-deep);white-space:nowrap;flex-shrink:0}
+.entry .saldo-tag.neg{color:var(--brand)}
+.entry .flow{display:flex;gap:14px;margin-top:9px;margin-left:26px}
+.entry .flow span{font-size:12px;font-weight:500;display:flex;align-items:center;gap:4px}
+.entry .flow .d{color:var(--debit)}.entry .flow .k{color:var(--credit)}
+.entry .acts{display:flex;gap:8px;margin-top:11px;margin-left:26px;flex-wrap:wrap}
+.entry .acts button{font-size:11px;font-weight:600;letter-spacing:0.03em;padding:5px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink-soft);font-family:inherit;transition:all .15s ease;}
+.entry .acts .edit:hover,.entry .acts .dup:hover{border-color:var(--brand);color:var(--brand)}
+/* [DIUBAH] Hapus dipisah visual dari Edit/Duplikat (didorong ke ujung kanan via margin-left:auto),
+   dan dipakai warna danger --credit (stabil merah lintas outlet) bukan --brand (ikut warna tema outlet) */
+.entry .acts .del{color:var(--credit);border-color:var(--credit);margin-left:auto}
+.entry .acts .del:hover{background:var(--credit);color:#fff;border-color:var(--credit)}
+.empty{text-align:center;color:var(--ink-faint);font-size:12.5px;padding:34px 0;line-height:1.6}
+/* [BARU] Tombol toggle daftar entry (lihat semua / lebih sedikit) */
+.btn-lihat-semua{margin-top:16px}
+.btn-lihat-semua i{font-size:13px}
+.empty .big{display:block;font-size:13px;color:var(--ink-soft);font-weight:500;margin-bottom:3px}
+/* Send */
+.send{margin-top:30px}
+.send-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.send-btn{padding:13px 6px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .15s ease;}
+.send-btn i{font-size:18px}
+.send-btn:active{transform:scale(0.97)}
+.send-wa{background:var(--wa);color:#fff}
+.send-wa:hover{background:#1A9A4F}
+.send-wa:disabled{background:var(--line);color:var(--ink-faint);cursor:not-allowed;opacity:.7}
+.send-wa:disabled:hover{background:var(--line)}
+.wa-locked-hint{font-size:11px;color:var(--brand);margin-bottom:9px;text-align:center}
+.send-xl{background:var(--ink);color:#fff}
+.send-xl:hover{background:#3A2E22}
+.wa-nomor-wrap{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-faint);margin-top:6px}
+.wa-nomor-wrap b{color:var(--ink-soft)}
+.wa-ubah{background:none;border:none;color:var(--brand);font-size:11px;font-weight:600;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}
+/* Modal konfirmasi & PIN overlay: sekarang disuntik oleh core-confirm.js & core-pin.js
+   (masing2 pakai z-index 9998/9999, otomatis tampil di atas panel Pengaturan di bawah ini) */
+/* Pengaturan panel */
+.panel-overlay{position:fixed;inset:0;background:rgba(43,33,24,0.5);z-index:150;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.panel-overlay.show{display:flex}
+.panel{background:var(--card);border-radius:20px 20px 0 0;padding:22px 20px 36px;width:100%;max-width:440px;max-height:88vh;overflow-y:auto}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.panel-header h3{font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.panel-close{background:none;border:none;font-size:20px;color:var(--ink-faint);cursor:pointer;line-height:1;padding:2px 6px}
+.panel-section{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px}
+.panel-section h4{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin-bottom:8px}
+.panel-section p{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:10px}
+.panel-input-row{display:flex;gap:8px;align-items:center}
+.panel-input-row input{flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;font-family:inherit;color:var(--ink);outline:none}
+.panel-input-row input:focus{border-color:var(--brand)}
+.panel-btn{padding:9px 16px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;border:none;white-space:nowrap}
+.panel-btn-primary{background:var(--brand);color:#fff}
+.panel-btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink-soft)}
+.panel-btn-ghost:hover{border-color:var(--ink-soft)}
+.panel-btn-danger{background:#fff;border:1px solid var(--credit);color:var(--credit)}
+.panel-status{font-size:11.5px;color:var(--debit);margin-top:6px;min-height:16px}
+.panel-divider{height:1px;background:var(--line-soft);margin:4px 0 12px}
+/* Toast: sekarang disuntik oleh core-toast.js */
+/* [BARU] Snackbar undo — beda dari .toast karena perlu pointer-events aktif (ada tombol Urungkan) */
+.snackbar-undo{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2B2118;color:#fff;padding:10px 8px 10px 18px;border-radius:999px;font-size:13px;font-weight:500;z-index:301;display:none;align-items:center;gap:6px;max-width:90%;white-space:nowrap}
+.snackbar-undo.show{display:flex}
+.snackbar-undo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snackbar-undo button{background:none;border:none;color:var(--gold);font-weight:700;font-size:13px;cursor:pointer;padding:7px 11px;font-family:inherit;flex-shrink:0;border-radius:999px;}
+.snackbar-undo button:hover{background:rgba(255,255,255,0.1)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.ic{display:inline-block;font-style:normal;line-height:1}
+</style>
+
+<div class="app">
+<h2 class="sr-only">Aplikasi rekap operasional harian Fried Chicken</h2>
+<div class="masthead">
+  <div class="brandmark">
+    <span class="eyebrow">Rekap Operasional</span>
+    <h1>Fried Chicken</h1>
+    <div class="date" id="tgl-header"></div>
+  </div>
+  <div class="masthead-actions">
+    <button class="btn-setting" onclick="bukaPin('setting')" title="Pengaturan"><i class="fi fi-rr-settings"></i></button>
+  </div>
+</div>
+
+<!-- Status export badge -->
+<div class="status-bar">
+  <div class="badge-status kosong" id="badge-export-excel"></div>
+  <div class="badge-status kosong" id="badge-export-wa"></div>
+</div>
+
+<!-- [BARU] Banner reminder backup — persisten, tidak hilang sendiri seperti toast -->
+<div class="backup-banner" id="backup-banner" style="display:none" onclick="bukaPin('setting')" role="button" tabindex="0">
+  <i class="fi fi-rr-cloud-download"></i>
+  <span id="backup-banner-text"></span>
+  <i class="fi fi-rr-angle-small-right backup-banner-arrow"></i>
+</div>
+
+<div class="hero">
+  <div class="label">Saldo Akhir</div>
+  <div class="saldo" id="sum-saldo"><span class="rp">Rp</span>0</div>
+  <!-- [BARU] Info saldo awal -->
+  <div class="saldo-awal-info" id="saldo-awal-info" style="display:none">
+    <span class="sai-label">Saldo Awal</span>
+    <span class="sai-val" id="saldo-awal-val"></span>
+  </div>
+  <div class="meta">
+    <div class="petugas-wrap">
+      <span class="k">Petugas</span>
+      <span class="v" id="sum-petugas">—</span>
+    </div>
+    <div class="count"><span id="entry-count">0</span> transaksi</div>
+  </div>
+</div>
+
+<div class="duo">
+  <div class="metric debit">
+    <div class="k"><span class="dot d"></span> Total Debit</div>
+    <div class="v" id="sum-debit"><span class="rp">Rp</span>0</div>
+  </div>
+  <div class="metric kredit">
+    <div class="k"><span class="dot k"></span> Total Kredit</div>
+    <div class="v" id="sum-kredit"><span class="rp">Rp</span>0</div>
+  </div>
+</div>
+
+<div class="sec-head">
+  <span class="ttl" id="form-title">Input Transaksi</span>
+  <span class="rule"></span>
+</div>
+
+<div class="form">
+  <div class="edit-banner" id="edit-banner"><i class="fi fi-rr-pencil"></i> Sedang merevisi entry — ubah lalu simpan.</div>
+  <div class="field">
+    <label>Subject</label>
+    <input type="text" id="f-subject" placeholder="Pasar, Toko ABC, dll" list="dl-subject">
+    <datalist id="dl-subject"></datalist>
+  </div>
+  <div class="field">
+    <label>Detail</label>
+    <input type="text" id="f-detail" placeholder="Cabai, tomat, dll" list="dl-detail">
+    <datalist id="dl-detail"></datalist>
+  </div>
+  <div class="field">
+    <label>Keterangan</label>
+    <input type="text" id="f-ket" placeholder="1 kg, harga eceran, dll" list="dl-ket">
+    <datalist id="dl-ket"></datalist>
+  </div>
+  <div class="field pair">
+    <div>
+      <label>Debit (Rp)</label>
+      <input type="text" id="f-debit" placeholder="0" inputmode="numeric" oninput="formatRibuan(this);syncDebitKredit()">
+    </div>
+    <div>
+      <label>Kredit (Rp)</label>
+      <input type="text" id="f-kredit" placeholder="0" inputmode="numeric" oninput="formatRibuan(this);syncDebitKredit()">
+    </div>
+  </div>
+  <!-- [DIUBAH] Petugas: dari free-text+datalist menjadi pill pilihan (daftar tertutup).
+       Daftar nama dikelola lewat panel Pengaturan, bukan diketik bebas di sini lagi. -->
+  <div class="field">
+    <label>Petugas</label>
+    <div class="petugas-pills" id="petugas-pills"></div>
+  </div>
+  <button class="btn btn-primary" id="btn-simpan" onclick="submitEntry()"><i class="fi fi-rr-check"></i> <span id="btn-label">Simpan Entry</span></button>
+  <div class="field-hint" id="petugas-hint" style="display:none">Pilih atau daftarkan nama Petugas dulu lewat Pengaturan</div>
+  <button class="btn btn-ghost" id="btn-cancel" style="display:none" onclick="cancelEdit()"><i class="fi fi-rr-cross-small"></i> Batal Revisi</button>
+</div>
+
+<div class="sec-head">
+  <span class="ttl">Entry Hari Ini</span>
+  <span class="rule"></span>
+  <span class="badge"><span id="entry-count-2">0</span> entry</span>
+</div>
+
+<div class="entry-list" id="entry-list">
+  <div class="empty"><span class="big">Belum ada entry</span>Silakan input transaksi pertama di atas.</div>
+</div>
+
+<div class="send" id="send-section" style="display:none">
+  <div class="sec-head">
+    <span class="ttl">Kirim ke Kantor Pusat</span>
+    <span class="rule"></span>
+  </div>
+  <div class="send-grid">
+    <button class="send-btn send-wa" id="btn-send-wa" onclick="shareWA()"><i class="fi fi-brands-whatsapp"></i><span>WhatsApp</span></button>
+    <button class="send-btn send-xl" onclick="downloadXLSX()"><i class="fi fi-rr-file-excel"></i><span>Excel</span></button>
+  </div>
+  <div class="wa-locked-hint" id="wa-locked-hint" style="display:none">Export Excel dulu untuk mengaktifkan kirim WhatsApp</div>
+  <div class="wa-nomor-wrap" style="display:none">
+    <span>Nomor WA admin:</span>
+    <b id="wa-nomor-tampil">Belum diatur</b>
+    <button class="wa-ubah" onclick="bukaPin('setting')">Ubah</button>
+  </div>
+</div>
+</div>
+
+<!-- Modal hapus entry dihapus — diganti snackbar undo saja (lihat #snackbar-undo di bawah) -->
+
+<!-- Modal hapus-semua-data, validasi nominal anomali, dan hapus petugas: sekarang semuanya
+     ditangani oleh CoreConfirm (core-confirm.js) — tidak perlu markup statis di sini lagi -->
+
+<!-- Modal nama file & modal konfirmasi backup: sekarang ditangani oleh CoreConfirm/CoreExport
+     (core-confirm.js, core-export.js) — tidak perlu markup statis di sini lagi -->
+
+<!-- PIN overlay: sekarang disuntik otomatis oleh CorePin (core-pin.js), tidak perlu markup di sini -->
+
+<!-- Pengaturan panel -->
+<div class="panel-overlay" id="panel-overlay">
+  <div class="panel">
+    <div class="panel-header">
+      <h3><i class="fi fi-rr-settings"></i> Pengaturan</h3>
+      <button class="panel-close" onclick="tutupPanel()"><i class="fi fi-rr-cross-small"></i></button>
+    </div>
+    <!-- [BARU] Daftar Petugas — daftar tertutup, dikelola di sini. Minimal 1 nama wajib
+         ada sebelum entry apa pun bisa disimpan (lihat updateBtnSimpanState). -->
+    <div class="panel-section">
+      <h4><i class="fi fi-rr-users"></i> Daftar Petugas</h4>
+      <p>Nama di sini muncul sebagai pilihan cepat di form Input Transaksi. Minimal satu nama harus didaftarkan sebelum entry bisa disimpan. Menghapus nama dari sini tidak mengubah entry lama yang sudah memakai nama itu.</p>
+      <div class="panel-input-row">
+        <input type="text" id="input-petugas-baru" placeholder="Nama petugas baru" onkeydown="if(event.key==='Enter')tambahPetugas()">
+        <button class="panel-btn panel-btn-primary" onclick="tambahPetugas()">Tambah</button>
+      </div>
+      <div class="panel-status" id="status-petugas"></div>
+      <div id="list-petugas-kelola" style="margin-top:10px"></div>
+    </div>
+    <div class="panel-section">
+      <h4><i class="fi fi-rr-mobile-notch"></i> Nomor WA Admin Pusat</h4>
+      <p>Digunakan untuk tombol kirim WhatsApp. Format: angka saja, awali dengan kode negara.<br><small style="color:var(--ink-faint)">Contoh: 6281234567890</small></p>
+      <div class="panel-input-row">
+        <input type="tel" id="input-nomor-wa" inputmode="numeric" placeholder="6281234567890">
+        <button class="panel-btn panel-btn-primary" onclick="simpanNomorWA()">Simpan</button>
+      </div>
+      <div class="panel-status" id="status-nomor-wa"></div>
+    </div>
+    <div class="panel-section">
+      <h4><i class="fi fi-rr-shop"></i> Nama Outlet</h4>
+      <p>Otomatis ditambahkan ke nama file Excel dan teks WhatsApp saat export/kirim.</p>
+      <div class="panel-input-row">
+        <input type="text" id="input-outlet" placeholder="Contoh: Ampel">
+        <button class="panel-btn panel-btn-primary" onclick="simpanNamaOutlet()">Simpan</button>
+      </div>
+      <div class="panel-status" id="status-outlet"></div>
+    </div>
+    <div class="panel-section">
+      <h4><i class="fi fi-rr-lock"></i> Ganti PIN</h4>
+      <p>PIN digunakan untuk mengunci halaman Pengaturan ini.</p>
+      <button class="panel-btn panel-btn-ghost" style="width:100%" onclick="gantiPIN()">Buat PIN Baru</button>
+    </div>
+    <div class="panel-section">
+      <h4><i class="fi fi-rr-cloud-download"></i> Backup Data</h4>
+      <p>Unduh seluruh arsip semua hari sebagai file .json. Simpan sebagai cadangan.</p>
+      <button class="panel-btn panel-btn-ghost" style="width:100%" onclick="backupJSON()">Unduh Backup (.json)</button>
+    </div>
+    <div class="panel-section">
+      <h4><i class="fi fi-rr-folder-open"></i> Restore Data</h4>
+      <p>Muat data dari file backup .json. Data akan digabung dengan yang sudah ada.</p>
+      <button class="panel-btn panel-btn-ghost" style="width:100%" onclick="document.getElementById('input-restore').click()">Pilih File Backup (.json)</button>
+      <input type="file" id="input-restore" accept=".json" style="display:none" onchange="restoreJSON(event)">
+    </div>
+    <div class="panel-section">
+      <h4><i class="fi fi-rr-calendar"></i> Export Riwayat</h4>
+      <p>Pilih rentang tanggal untuk mengekspor gabungan data arsip ke Excel.</p>
+      <div class="panel-input-row" style="margin-bottom:8px">
+        <input type="date" id="riwayat-dari" oninput="previewRiwayat()">
+        <input type="date" id="riwayat-sampai" oninput="previewRiwayat()">
+      </div>
+      <button class="panel-btn panel-btn-primary" style="width:100%" onclick="exportRiwayat()">Export Excel Riwayat</button>
+      <div class="panel-status" id="status-riwayat"></div>
+    </div>
+    <div class="panel-section">
+      <h4><i class="fi fi-rr-trash"></i> Hapus Semua Arsip</h4>
+      <p>Hapus seluruh data dari semua hari. Lakukan backup terlebih dahulu. Tidak bisa dibatalkan.</p>
+      <button class="panel-btn panel-btn-danger" style="width:100%" onclick="hapusSemuaData()">Hapus Semua Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast: disuntik otomatis oleh CoreToast (core-toast.js) -->
+<!-- [BARU] Snackbar undo hapus entry -->
+<div class="snackbar-undo" id="snackbar-undo">
+  <span id="snackbar-undo-text"></span>
+  <button onclick="urungkanHapus()">Urungkan</button>
+</div>
+
+<script src="xlsx.full.min.js"></script>
+<!-- Lego Bricks — modul bersama Chicken Day (lihat lib/) -->
+<script src="core-format.js"></script>
+<script src="core-toast.js"></script>
+<script src="core-confirm.js"></script>
+<script src="core-settings.js"></script>
+<script src="core-wa.js"></script>
+<script src="core-pin.js"></script>
+<script src="core-export.js"></script>
+<script>
+/* ========== STATE ========== */
+let entries=[];
+let editId=null;
+let deleteId=null;
+let idCounter=1;
+let exportedExcel=false;
+let exportedWA=false;
+let selectedPetugas=''; // [BARU] state pilihan pill Petugas (pengganti nilai f-petugas yang sudah dihapus)
+
+const STORAGE_KEY='RO_FC_hari_ini';
+const PIN_KEY='RO_FC_pin';
+const WA_KEY='RO_FC_wa';
+const OUTLET_KEY='RO_FC_outlet';
+const RIWAYAT_SUBJECT_KEY='RO_FC_riwayat_subject';
+const RIWAYAT_DETAIL_KEY='RO_FC_riwayat_detail';
+const RIWAYAT_KET_KEY='RO_FC_riwayat_ket'; // [BARU]
+const PETUGAS_LIST_KEY='RO_FC_petugas_list'; // [BARU] daftar tertutup nama petugas, dikelola lewat Pengaturan
+const LAST_BACKUP_KEY='RO_FC_last_backup';
+const BACKUP_REMINDER_HARI=7;
+const ARSIP_PREFIX='RO_FC_arsip_';
+// [BARU] Statistik nominal historis — untuk validasi nominal wajar
+const STAT_NOMINAL_KEY='RO_FC_stat_nominal';
+const NOMINAL_MULTIPLIER=5;   // ambang: nominal dianggap "tidak wajar" jika > 5x rata-rata historis
+const NOMINAL_MIN_SAMPLE=5;   // minimal 5 data historis dulu sebelum validasi ini aktif (hindari false alarm di awal)
+
+// [BARU] Cache saldo awal — dihitung sekali per sesi, bukan di-scan ulang setiap render.
+// Saldo awal hanya berubah saat arsip berubah (ganti hari / restore / hapus semua),
+// jadi cache ini diinvalidasi hanya di titik-titik itu, bukan setiap submit/edit/hapus entry.
+let _cacheSaldoAwal=null;
+
+/* ========== STORAGE ========== */
+function saveState(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify({entries,idCounter,exportedExcel,exportedWA}));}
+  catch(err){console.warn('Gagal simpan:',err);}
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return;
+    const data=JSON.parse(raw);
+    if(Array.isArray(data.entries)){
+      entries=data.entries;
+      idCounter=data.idCounter||(entries.reduce((m,e)=>Math.max(m,e.id),0)+1);
+      exportedExcel=data.exportedExcel??data.exported??false;
+      exportedWA=data.exportedWA??data.exported??false;
+    }
+  }catch(err){console.warn('Gagal muat:',err);}
+}
+
+/* ========== RIWAYAT TERM (DATALIST) ========== */
+function tambahRiwayatTerm(key,value){
+  if(!value)return;
+  try{
+    let arr=JSON.parse(localStorage.getItem(key)||'[]');
+    arr=arr.filter(x=>x.toLowerCase()!==value.toLowerCase());
+    arr.unshift(value);
+    if(arr.length>30)arr=arr.slice(0,30);
+    localStorage.setItem(key,JSON.stringify(arr));
+  }catch(e){}
+}
+function muatDatalist(key,elId){
+  try{
+    const arr=JSON.parse(localStorage.getItem(key)||'[]');
+    document.getElementById(elId).innerHTML=arr.map(v=>`<option value="${esc(v)}"></option>`).join('');
+  }catch(e){}
+}
+function muatSemuaDatalist(){
+  muatDatalist(RIWAYAT_SUBJECT_KEY,'dl-subject');
+  muatDatalist(RIWAYAT_DETAIL_KEY,'dl-detail');
+  muatDatalist(RIWAYAT_KET_KEY,'dl-ket'); // [BARU]
+}
+
+/* ========== [BARU] DAFTAR TERTUTUP PETUGAS ========== */
+// Pengganti datalist bebas: nama petugas sekarang HARUS dipilih dari daftar yang
+// dikelola lewat Pengaturan, bukan diketik bebas — supaya nama yang sama tidak
+// tersimpan dengan variasi ejaan berbeda (lihat diskusi celah #7).
+function getPetugasList(){
+  try{ const arr=JSON.parse(localStorage.getItem(PETUGAS_LIST_KEY)||'[]'); return Array.isArray(arr)?arr:[]; }
+  catch(e){ return []; }
+}
+function simpanPetugasList(list){
+  try{ localStorage.setItem(PETUGAS_LIST_KEY,JSON.stringify(list)); }catch(e){}
+}
+function tambahPetugas(){
+  const input=document.getElementById('input-petugas-baru');
+  const nama=input.value.trim();
+  if(!nama){toast('Nama tidak boleh kosong');return;}
+  const list=getPetugasList();
+  if(list.some(n=>n.toLowerCase()===nama.toLowerCase())){
+    toast('Nama itu sudah ada di daftar');return;
+  }
+  list.push(nama);
+  simpanPetugasList(list);
+  input.value='';
+  document.getElementById('status-petugas').textContent='✓ "'+nama+'" ditambahkan';
+  renderKelolaPetugas();
+  renderPilihanPetugasForm(); // [BARU] pill di form utama ikut diperbarui live
+  toast('Petugas ditambahkan');
+}
+async function hapusPetugas(idx){
+  const list=getPetugasList();
+  const nama=list[idx];
+  if(nama===undefined)return;
+  const ok=await CoreConfirm.show({
+    title:'Hapus Petugas?',
+    message:`Nama "${nama}" akan dihapus dari daftar. Entry lama yang memakai nama ini tidak akan berubah.`,
+    confirmText:'Hapus',
+    danger:true
+  });
+  if(!ok)return;
+  const listTerkini=getPetugasList();
+  if(idx>=listTerkini.length)return;
+  listTerkini.splice(idx,1);
+  simpanPetugasList(listTerkini);
+  renderKelolaPetugas();
+  renderPilihanPetugasForm();
+  toast('Petugas dihapus dari daftar');
+}
+function renderKelolaPetugas(){
+  const el=document.getElementById('list-petugas-kelola');
+  const list=getPetugasList();
+  if(!list.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--ink-faint)">Belum ada nama terdaftar.</div>';
+    return;
+  }
+  el.innerHTML=list.map((nama,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;">
+      <span style="font-size:13px;color:var(--ink)">${esc(nama)}</span>
+      <button onclick="hapusPetugas(${i})" aria-label="Hapus ${esc(nama)}" style="background:none;border:none;color:var(--credit);cursor:pointer;padding:3px 6px;font-size:13px;line-height:1;"><i class="fi fi-rr-trash"></i></button>
+    </div>
+  `).join('');
+}
+// Render pill di form input utama
+function renderPilihanPetugasForm(){
+  const list=getPetugasList();
+  const el=document.getElementById('petugas-pills');
+  if(!list.length){
+    el.innerHTML='<div class="petugas-empty">Belum ada nama petugas terdaftar. Daftarkan minimal satu nama dulu lewat Pengaturan sebelum bisa menyimpan entry.<br><button type="button" class="btn btn-ghost" style="margin-top:8px" onclick="bukaPin(\'setting\')"><i class="fi fi-rr-settings"></i> Buka Pengaturan</button></div>';
+    selectedPetugas='';
+    updateBtnSimpanState();
+    return;
+  }
+  // Kalau petugas yang sebelumnya terpilih sudah dihapus dari daftar, batalkan pilihan
+  if(selectedPetugas && !list.includes(selectedPetugas)) selectedPetugas='';
+  // Default: lanjutkan petugas yang sama dengan entry terakhir (kalau masih ada di daftar) —
+  // memudahkan input berurutan oleh orang yang sama tanpa perlu pilih ulang tiap kali
+  if(!selectedPetugas && editId===null){
+    const lastPetugas=entries.length?entries[entries.length-1].petugas:'';
+    if(lastPetugas && list.includes(lastPetugas)) selectedPetugas=lastPetugas;
+  }
+  el.innerHTML=list.map((nama,i)=>`<button type="button" class="petugas-pill ${nama===selectedPetugas?'aktif':''}" onclick="pilihPetugas(${i})">${esc(nama)}</button>`).join('');
+  updateBtnSimpanState();
+}
+function pilihPetugas(idx){
+  const list=getPetugasList();
+  selectedPetugas=list[idx]||'';
+  renderPilihanPetugasForm();
+}
+// [BARU] Tombol Simpan dinonaktifkan total kalau belum ada Petugas terpilih/terdaftar —
+// mencegah error di awal (preventive), bukan menegur lewat alert() setelah submit (reaktif).
+function updateBtnSimpanState(){
+  const ok=!!selectedPetugas;
+  const btn=document.getElementById('btn-simpan');
+  const hint=document.getElementById('petugas-hint');
+  if(btn)btn.disabled=!ok;
+  if(hint)hint.style.display=ok?'none':'block';
+}
+
+/* ========== TANGGAL (core-format.js) ========== */
+const todayStr=CoreFormat.todayStr();
+const displayDate=CoreFormat.tglHeader(todayStr);
+document.getElementById('tgl-header').textContent=displayDate;
+
+/* ========== FORMAT (core-format.js) ========== */
+function fmt(n){return Math.round(n).toLocaleString('id-ID')} // dipakai bareng <span class="rp">Rp</span> di markup
+function fmtRp(n){return CoreFormat.rupiah(n)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function formatRibuan(el){ CoreFormat.formatRibuan(el); }
+function unformatRibuan(val){ return Number(CoreFormat.bersihkanAngka(val))||0; }
+// [BARU] Validasi inline Debit/Kredit: begitu salah satu field ada isinya, field lawan
+// langsung terkunci (disabled) — mencegah keduanya terisi dari awal, bukan baru ditegur
+// lewat alert() setelah tombol Simpan ditekan (lihat diskusi celah #2).
+function syncDebitKredit(){
+  const debEl=document.getElementById('f-debit');
+  const kreEl=document.getElementById('f-kredit');
+  if(!debEl||!kreEl)return;
+  const adaDebit=unformatRibuan(debEl.value)>0;
+  const adaKredit=unformatRibuan(kreEl.value)>0;
+  kreEl.disabled=adaDebit;
+  debEl.disabled=adaKredit;
+}
+
+/* ========== ARSIP ========== */
+function getAllArsipKeys(){
+  const keys=[];
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith(ARSIP_PREFIX))keys.push(k);
+  }
+  return keys.sort();
+}
+
+/* ========== [BARU] SALDO AWAL DARI ARSIP ========== */
+// Implementasi asli — full-scan seluruh arsip. Tetap ada, tapi sekarang
+// hanya dipanggil lewat getSaldoAwalHariIni() di bawah (lapisan cache),
+// bukan dipanggil langsung di setiap render.
+function hitungSaldoAwalHariIni(){
+  // Cari arsip hari terakhir yang ada datanya (support libur beberapa hari)
+  const keys=getAllArsipKeys().sort().reverse();
+  for(const k of keys){
+    try{
+      const d=JSON.parse(localStorage.getItem(k));
+      if(d&&d.tanggal&&d.tanggal!==todayStr&&Array.isArray(d.entries)&&d.entries.length){
+        let s=0;
+        d.entries.forEach(e=>{s=s+(e.debit||0)-(e.kredit||0);});
+        return {saldo:s,tanggal:d.tanggal};
+      }
+    }catch(e){}
+  }
+  return {saldo:0,tanggal:null};
+}
+// [BARU] Lapisan cache — saldo awal hari ini tidak berubah selama hari belum
+// ganti dan arsip belum disentuh, jadi tidak perlu di-scan ulang tiap kali
+// updateSummary()/shareWA()/downloadXLSX() dipanggil (mis. setiap submit entry).
+function getSaldoAwalHariIni(){
+  if(_cacheSaldoAwal===null)_cacheSaldoAwal=hitungSaldoAwalHariIni();
+  return _cacheSaldoAwal;
+}
+// Panggil ini setiap kali arsip berubah: ganti hari otomatis, restore backup, hapus semua data.
+function invalidateCacheSaldoAwal(){
+  _cacheSaldoAwal=null;
+}
+
+/* ========== KALKULASI ========== */
+// [DIUBAH] calcSaldo sekarang terima saldoAwal sebagai titik mulai
+function calcSaldo(saldoAwal){
+  if(saldoAwal===undefined)saldoAwal=getSaldoAwalHariIni().saldo;
+  let s=saldoAwal;
+  entries.forEach(e=>{s=s+e.debit-e.kredit;e.saldo=s;});
+}
+
+function updateSummary(){
+  const td=entries.reduce((a,e)=>a+e.debit,0);
+  const tk=entries.reduce((a,e)=>a+e.kredit,0);
+  const lastPetugas=entries.length?entries[entries.length-1].petugas:'';
+
+  // [BARU] Ambil dan tampilkan saldo awal
+  const {saldo:saldoAwal,tanggal:tglAwal}=getSaldoAwalHariIni();
+  const saldoAkhir=saldoAwal+td-tk;
+
+  document.getElementById('sum-debit').innerHTML=`<span class="rp">Rp</span>${fmt(td)}`;
+  document.getElementById('sum-kredit').innerHTML=`<span class="rp">Rp</span>${fmt(tk)}`;
+  document.getElementById('sum-saldo').innerHTML=`<span class="rp">Rp</span>${fmt(saldoAkhir)}`;
+  document.getElementById('sum-petugas').textContent=lastPetugas||'—';
+  document.getElementById('entry-count').textContent=entries.length;
+  document.getElementById('entry-count-2').textContent=entries.length;
+  document.getElementById('send-section').style.display=entries.length?'block':'none';
+
+  // Tampilkan info saldo awal di hero jika ada arsip
+  const infoEl=document.getElementById('saldo-awal-info');
+  const valEl=document.getElementById('saldo-awal-val');
+  if(tglAwal){
+    infoEl.style.display='flex';
+    valEl.textContent=`${fmtRp(saldoAwal)} (dari ${tglAwal})`;
+  } else {
+    infoEl.style.display='none';
+  }
+
+  updateBadgeExport();
+  updateWANomor();
+  updateBackupReminder(); // [BARU]
+}
+
+/* ========== BADGE STATUS EXPORT ========== */
+function updateBadgeExport(){
+  const elE=document.getElementById('badge-export-excel');
+  const elW=document.getElementById('badge-export-wa');
+  if(!entries.length){
+    elE.className='badge-status kosong';elE.textContent='';
+    elW.className='badge-status kosong';elW.textContent='';
+    return;
+  }
+  if(exportedExcel){
+    elE.className='badge-status sudah';
+    elE.innerHTML='<i class="fi fi-rr-badge-check"></i> Excel sudah diexport';
+  } else {
+    elE.className='badge-status belum';
+    elE.innerHTML='● Excel belum diexport';
+  }
+  if(exportedWA){
+    elW.className='badge-status sudah';
+    elW.innerHTML='<i class="fi fi-rr-badge-check"></i> WhatsApp sudah dikirim';
+  } else {
+    elW.className='badge-status belum';
+    elW.innerHTML='● WhatsApp belum dikirim';
+  }
+  const btnWA=document.getElementById('btn-send-wa');
+  const hint=document.getElementById('wa-locked-hint');
+  if(btnWA){
+    btnWA.disabled=!exportedExcel;
+    hint.style.display=exportedExcel?'none':'block';
+  }
+}
+
+/* ========== RENDER LIST ========== */
+// [DIUBAH] Entry terbaru ditampilkan di atas (tidak perlu scroll ke bawah untuk
+// lihat/edit input baru), dan defaultnya hanya 5 entry terakhir yang dirender —
+// sisanya di balik tombol "Lihat semua" agar daftar 10+ transaksi/hari tidak
+// langsung jadi scroll panjang. Nomor urut (idx) tetap mengikuti urutan transaksi
+// asli (kronologis), bukan urutan tampil, supaya tidak membingungkan saat dicek ulang.
+const LIST_DEFAULT_COUNT=5;
+let listExpanded=false;
+function toggleListExpanded(){
+  listExpanded=!listExpanded;
+  renderList();
+}
+function renderList(){
+  const el=document.getElementById('entry-list');
+  if(!entries.length){
+    el.innerHTML='<div class="empty"><span class="big">Belum ada entry</span>Silakan input transaksi pertama di atas.</div>';
+    return;
+  }
+  const berNomor=entries.map((e,i)=>({...e,_no:i+1}));
+  const terbaruDulu=berNomor.slice().reverse();
+  const tampilkanSemua=listExpanded||terbaruDulu.length<=LIST_DEFAULT_COUNT;
+  const list=tampilkanSemua?terbaruDulu:terbaruDulu.slice(0,LIST_DEFAULT_COUNT);
+  const itemsHtml=list.map(e=>`
+    <div class="entry ${editId===e.id?'editing':''}">
+      <div class="top">
+        <span class="idx">${String(e._no).padStart(2,'0')}</span>
+        <div class="body">
+          <div class="subject">${esc(e.subject)||'—'}</div>
+          <div class="detail">${esc(e.detail)}${e.ket?' · '+esc(e.ket):''}</div>
+        </div>
+        <span class="saldo-tag ${e.saldo<0?'neg':''}">${fmtRp(e.saldo)}</span>
+      </div>
+      <div class="flow">
+        ${e.debit?`<span class="d"><i class="fi fi-rr-arrow-small-down"></i> Debit ${fmtRp(e.debit)}</span>`:''}
+        ${e.kredit?`<span class="k"><i class="fi fi-rr-arrow-small-up"></i> Kredit ${fmtRp(e.kredit)}</span>`:''}
+      </div>
+      <div class="acts">
+        <button class="edit" onclick="editEntry(${e.id})"><i class="fi fi-rr-pencil"></i> Edit</button>
+        <button class="dup" onclick="duplikatEntry(${e.id})"><i class="fi fi-rr-copy"></i> Duplikat</button>
+        <button class="del" onclick="askDelete(${e.id})"><i class="fi fi-rr-trash"></i> Hapus</button>
+      </div>
+    </div>
+  `).join('');
+  const toggleHtml=terbaruDulu.length>LIST_DEFAULT_COUNT
+    ?`<button class="btn btn-ghost btn-lihat-semua" onclick="toggleListExpanded()">
+        <i class="fi fi-rr-${tampilkanSemua?'angle-small-up':'angle-small-down'}"></i>
+        ${tampilkanSemua?'Tampilkan lebih sedikit':`Lihat semua (${terbaruDulu.length})`}
+      </button>`
+    :'';
+  el.innerHTML=itemsHtml+toggleHtml;
+}
+
+/* ========== [BARU] VALIDASI NOMINAL WAJAR ========== */
+// Statistik rata-rata nominal historis — debit & kredit dihitung terpisah karena
+// skalanya biasanya beda (debit = belanja/pengeluaran, kredit = setoran/pemasukan).
+// Disimpan sebagai running sum+count supaya update per entry O(1), tidak perlu
+// scan ulang seluruh arsip setiap submit (selaras dengan prinsip cache saldo awal di atas).
+function getStatNominal(){
+  try{
+    const raw=localStorage.getItem(STAT_NOMINAL_KEY);
+    if(raw)return JSON.parse(raw);
+  }catch(e){}
+  // Bootstrap sekali dari data yang sudah ada (arsip + hari ini) — hanya terjadi
+  // saat key belum pernah dibuat (instalasi lama yang baru update, atau habis restore).
+  const stat={debit:{count:0,sum:0},kredit:{count:0,sum:0}};
+  const semua=[...entries];
+  getAllArsipKeys().forEach(k=>{
+    try{
+      const d=JSON.parse(localStorage.getItem(k));
+      if(d&&Array.isArray(d.entries))semua.push(...d.entries);
+    }catch(e){}
+  });
+  semua.forEach(e=>{
+    if(e.debit>0){stat.debit.count++;stat.debit.sum+=e.debit;}
+    if(e.kredit>0){stat.kredit.count++;stat.kredit.sum+=e.kredit;}
+  });
+  try{localStorage.setItem(STAT_NOMINAL_KEY,JSON.stringify(stat));}catch(e){}
+  return stat;
+}
+function updateStatNominal(deb,kre){
+  const stat=getStatNominal();
+  if(deb>0){stat.debit.count++;stat.debit.sum+=deb;}
+  if(kre>0){stat.kredit.count++;stat.kredit.sum+=kre;}
+  try{localStorage.setItem(STAT_NOMINAL_KEY,JSON.stringify(stat));}catch(e){}
+}
+// Validasi nominal wajar (core-confirm.js) — return true kalau boleh lanjut simpan.
+async function cekNominalWajar(jenis,nilai){
+  if(!(nilai>0))return true;
+  const stat=getStatNominal();
+  const s=stat[jenis];
+  if(!s||s.count<NOMINAL_MIN_SAMPLE)return true;
+  const rata=s.sum/s.count;
+  if(rata<=0||nilai<=rata*NOMINAL_MULTIPLIER)return true;
+  const label=jenis==='debit'?'Debit':'Kredit';
+  return await CoreConfirm.show({
+    title:'Cek Nominal',
+    message:`Nominal ${label} ${fmtRp(nilai)} jauh di atas rata-rata historis (${fmtRp(Math.round(rata))}). Cek lagi — yakin nominalnya benar?`,
+    cancelText:'Koreksi',
+    confirmText:'Tetap Simpan'
+  });
+  // kalau false (Koreksi), form tetap terbuka
+}
+
+/* ========== FORM ========== */
+async function submitEntry(){
+  const subj=document.getElementById('f-subject').value.trim();
+  const det=document.getElementById('f-detail').value.trim();
+  const ket=document.getElementById('f-ket').value.trim();
+  const deb=unformatRibuan(document.getElementById('f-debit').value);
+  const kre=unformatRibuan(document.getElementById('f-kredit').value);
+  const pet=selectedPetugas; // [DIUBAH] dari free-text f-petugas, sekarang dari pill terpilih
+  const tgl=todayStr;
+  // [BARU] Petugas wajib dipilih dulu — sudah dicegah lewat tombol Simpan yang disabled
+  // (updateBtnSimpanState), tapi tetap dijaga di sini sebagai pengaman kedua.
+  if(!pet){alert('Pilih nama Petugas terlebih dahulu (atau daftarkan dulu lewat Pengaturan).');return;}
+  // [Pengaman kedua] Debit & Kredit sudah saling mengunci secara inline (syncDebitKredit),
+  // jadi kondisi keduanya terisi seharusnya tidak tercapai lagi lewat alur normal — tapi
+  // pengecekan ini tetap dipertahankan sebagai pengaman.
+  if(deb>0&&kre>0){alert('Debit dan Kredit tidak boleh keduanya terisi pada satu entry yang sama. Pilih salah satu.');return;}
+  if(!subj&&!det){alert('Mohon isi minimal Subject atau Detail.');return;}
+  // validasi nominal wajar — async (CoreConfirm), bukan blocking confirm()
+  if(!(await cekNominalWajar('debit',deb)))return;
+  if(!(await cekNominalWajar('kredit',kre)))return;
+  _simpanEntry(subj,det,ket,deb,kre,pet,tgl);
+}
+
+function _simpanEntry(subj,det,ket,deb,kre,pet,tgl){
+  if(editId!==null){
+    const idx=entries.findIndex(e=>e.id===editId);
+    if(idx>-1)entries[idx]={...entries[idx],tanggal:tgl,subject:subj,detail:det,ket,debit:deb,kredit:kre,petugas:pet};
+    exitEditMode();
+  } else {
+    entries.push({id:idCounter++,tanggal:tgl,subject:subj,detail:det,ket,debit:deb,kredit:kre,petugas:pet,saldo:0});
+    updateStatNominal(deb,kre); // [BARU] statistik hanya dihitung dari entry baru, bukan revisi, agar tidak dobel-hitung
+  }
+  exportedExcel=false;exportedWA=false;
+  tambahRiwayatTerm(RIWAYAT_SUBJECT_KEY,subj);
+  tambahRiwayatTerm(RIWAYAT_DETAIL_KEY,det);
+  tambahRiwayatTerm(RIWAYAT_KET_KEY,ket); // [BARU]
+  muatSemuaDatalist();
+  calcSaldo();updateSummary();renderList();saveState();
+  ['f-subject','f-detail','f-ket','f-debit','f-kredit'].forEach(id=>document.getElementById(id).value='');
+  syncDebitKredit(); // [BARU] re-enable kedua field nominal setelah form dikosongkan
+  // selectedPetugas SENGAJA tidak direset — biasanya entry berikutnya masih petugas yang sama
+}
+
+function duplikatEntry(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  document.getElementById('f-subject').value=e.subject;
+  document.getElementById('f-detail').value=e.detail;
+  document.getElementById('f-ket').value=e.ket;
+  document.getElementById('f-debit').value=e.debit?e.debit.toLocaleString('id-ID'):'';
+  document.getElementById('f-kredit').value=e.kredit?e.kredit.toLocaleString('id-ID'):'';
+  syncDebitKredit(); // [BARU]
+  // [DIUBAH] Petugas: pilih pill yang sesuai kalau nama itu masih ada di daftar tertutup
+  if(getPetugasList().includes(e.petugas))selectedPetugas=e.petugas;
+  renderPilihanPetugasForm();
+  document.querySelector('.form').scrollIntoView({behavior:'smooth',block:'center'});
+  toast('Data disalin ke form — sesuaikan nominal lalu Simpan');
+}
+
+function editEntry(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  editId=id;
+  document.getElementById('f-subject').value=e.subject;
+  document.getElementById('f-detail').value=e.detail;
+  document.getElementById('f-ket').value=e.ket;
+  document.getElementById('f-debit').value=e.debit?e.debit.toLocaleString('id-ID'):'';
+  document.getElementById('f-kredit').value=e.kredit?e.kredit.toLocaleString('id-ID'):'';
+  syncDebitKredit(); // [BARU]
+  // [DIUBAH] Petugas: pilih pill yang sesuai kalau nama itu masih ada di daftar tertutup.
+  // Kalau entry lama ini memakai nama yang sudah tidak ada di daftar (data lama dibiarkan
+  // apa adanya, lihat diskusi celah #7), tidak ada pill yang otomatis terpilih — harus
+  // dipilih ulang dari daftar yang berlaku sekarang sebelum bisa disimpan.
+  selectedPetugas=getPetugasList().includes(e.petugas)?e.petugas:'';
+  renderPilihanPetugasForm();
+  document.getElementById('btn-label').textContent='Update Entry';
+  document.getElementById('form-title').textContent='Edit Transaksi';
+  document.getElementById('btn-cancel').style.display='flex';
+  document.getElementById('edit-banner').style.display='flex';
+  renderList();
+  document.querySelector('.form').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function exitEditMode(){
+  editId=null;
+  document.getElementById('btn-label').textContent='Simpan Entry';
+  document.getElementById('form-title').textContent='Input Transaksi';
+  document.getElementById('btn-cancel').style.display='none';
+  document.getElementById('edit-banner').style.display='none';
+}
+
+function cancelEdit(){
+  exitEditMode();
+  ['f-subject','f-detail','f-ket','f-debit','f-kredit'].forEach(id=>document.getElementById(id).value='');
+  syncDebitKredit(); // [BARU]
+  selectedPetugas=''; // [BARU] reset, biar renderPilihanPetugasForm pilih ulang default yang wajar
+  renderPilihanPetugasForm();
+  renderList();
+}
+
+/* ========== DELETE — snackbar undo saja, tanpa modal konfirmasi ========== */
+function askDelete(id){
+  // Langsung hapus, tanpa modal — snackbar undo 5 detik sebagai satu-satunya safety net
+  deleteId=id;
+  confirmDelete();
+}
+function closeModal(){deleteId=null;} // dipertahankan kalau ada pemanggilan lain
+function confirmDelete(){
+  const wasEditing=editId===deleteId;
+  const idx=entries.findIndex(e=>e.id===deleteId);
+  if(idx===-1){deleteId=null;return;}
+  const entryTerhapus=entries[idx]; // [BARU] disimpan untuk fitur undo
+  entries=entries.filter(e=>e.id!==deleteId);
+  if(wasEditing)cancelEdit();
+  exportedExcel=false;exportedWA=false;
+  calcSaldo();updateSummary();renderList();deleteId=null;saveState();
+  // [BARU] Snackbar undo — entry sudah benar2 terhapus & tersimpan (aman kalau app ditutup),
+  // tapi masih bisa dikembalikan 5 detik lewat tombol Urungkan.
+  _entryTerhapusBuffer={entry:entryTerhapus,index:idx};
+  const label=entryTerhapus.subject||entryTerhapus.detail||'Entry';
+  tampilkanSnackbarUndo(`"${label}" dihapus`);
+}
+
+/* ========== [BARU] SNACKBAR UNDO HAPUS ENTRY ========== */
+let _entryTerhapusBuffer=null; // {entry, index} — hanya entry terakhir yang dihapus yang bisa diurungkan
+let _undoTimer=null;
+function tampilkanSnackbarUndo(msg){
+  const el=document.getElementById('snackbar-undo');
+  document.getElementById('snackbar-undo-text').textContent=msg;
+  el.classList.add('show');
+  clearTimeout(_undoTimer);
+  _undoTimer=setTimeout(()=>{
+    el.classList.remove('show');
+    _entryTerhapusBuffer=null; // window habis -> hapus jadi final, tidak bisa diurungkan lagi
+  },5000);
+}
+function urungkanHapus(){
+  if(!_entryTerhapusBuffer)return;
+  const {entry,index}=_entryTerhapusBuffer;
+  const idx=Math.min(index,entries.length);
+  entries.splice(idx,0,entry);
+  _entryTerhapusBuffer=null;
+  clearTimeout(_undoTimer);
+  document.getElementById('snackbar-undo').classList.remove('show');
+  exportedExcel=false;exportedWA=false; // data berubah lagi setelah dikembalikan
+  calcSaldo();updateSummary();renderList();saveState();
+  toast('Entry dikembalikan ✓');
+}
+
+/* ========== AUTO-ARSIP GANTI HARI ========== */
+function autoArsipkanJikaGantiHari(){
+  if(!entries.length)return;
+  const tglData=entries[0].tanggal;
+  if(tglData===todayStr)return;
+  const arsipKey=ARSIP_PREFIX+tglData+'_'+Date.now();
+  try{localStorage.setItem(arsipKey,JSON.stringify({tanggal:tglData,entries,exportedExcel,exportedWA,disimpan:new Date().toISOString()}));}
+  catch(e){}
+  const jumlah=entries.length;
+  entries=[];idCounter=1;exportedExcel=false;exportedWA=false;
+  listExpanded=false; // [BARU] hari baru -> daftar mulai ringkas lagi
+  saveState();
+  invalidateCacheSaldoAwal(); // [BARU] arsip baru terbentuk -> saldo awal hari ini berubah
+  toast(`Hari baru terdeteksi — ${jumlah} entry tanggal ${tglData} diarsipkan otomatis.`);
+}
+
+/* ========== [DIUBAH] REMINDER BACKUP — banner persisten, bukan toast sekejap ========== */
+// Dipanggil setiap updateSummary() agar selalu sinkron dengan kondisi terkini,
+// dan langsung setelah backupJSON() berhasil agar banner hilang tanpa nunggu render lain.
+function updateBackupReminder(){
+  const el=document.getElementById('backup-banner');
+  const txt=document.getElementById('backup-banner-text');
+  if(!el||!txt)return;
+  const adaData=entries.length||getAllArsipKeys().length;
+  if(!adaData){el.style.display='none';return;}
+  const last=localStorage.getItem(LAST_BACKUP_KEY);
+  if(!last){
+    el.style.display='flex';
+    txt.textContent='Belum pernah backup data — tap untuk backup sekarang';
+    return;
+  }
+  const hariBerlalu=Math.floor((Date.now()-Number(last))/86400000);
+  if(hariBerlalu>=BACKUP_REMINDER_HARI){
+    el.style.display='flex';
+    txt.textContent=`Backup terakhir ${hariBerlalu} hari lalu — tap untuk backup sekarang`;
+  } else {
+    el.style.display='none';
+  }
+}
+
+/* ========== SETTINGS & WA (core-settings.js, core-wa.js) ========== */
+// Key localStorage dipertahankan sama (OUTLET_KEY, WA_KEY) supaya pengaturan yang
+// sudah disimpan user sebelumnya tetap kebaca.
+CoreSettings.init({ outletKey: OUTLET_KEY, waKey: WA_KEY });
+function getNomorWA(){return CoreSettings.getWaNumber();}
+function getNamaOutlet(){return CoreSettings.getOutlet();}
+
+function simpanNamaOutlet(){
+  const val=document.getElementById('input-outlet').value;
+  const hasil=CoreSettings.setOutlet(val);
+  document.getElementById('status-outlet').textContent=hasil.ok?hasil.pesan:'';
+  toast(hasil.ok?'Nama outlet disimpan':hasil.pesan);
+}
+
+function simpanNomorWA(){
+  const val=document.getElementById('input-nomor-wa').value;
+  const hasil=CoreSettings.setWaNumber(val);
+  document.getElementById('status-nomor-wa').textContent=hasil.ok?hasil.pesan:'';
+  if(hasil.ok)updateWANomor();
+  toast(hasil.ok?'Nomor WA disimpan':hasil.pesan);
+}
+
+function updateWANomor(){
+  const n=getNomorWA();
+  document.getElementById('wa-nomor-tampil').textContent=n||'Belum diatur';
+}
+
+function shareWA(){
+  if(!entries.length)return;
+  if(!exportedExcel){toast('Export Excel dulu sebelum kirim WhatsApp');return;}
+  const nomor=getNomorWA();
+  const outlet=getNamaOutlet();
+  const td=entries.reduce((a,e)=>a+e.debit,0);
+  const tk=entries.reduce((a,e)=>a+e.kredit,0);
+  const {saldo:saldoAwal,tanggal:tglAwal}=getSaldoAwalHariIni();
+  const saldoAkhir=saldoAwal+td-tk;
+  const pet=entries[entries.length-1].petugas||'-';
+  let txt=`RO_FC_${outlet?' '+outlet:''}\n${displayDate}\nPetugas: ${pet}\n\n`;
+  if(tglAwal)txt+=`Saldo Awal (dari ${tglAwal}): ${fmtRp(saldoAwal)}\n`;
+  txt+=`Total Debit: ${fmtRp(td)}\nTotal Kredit: ${fmtRp(tk)}\n*Saldo Akhir: ${fmtRp(saldoAkhir)}*`;
+  CoreWA.send(nomor, txt);
+  exportedWA=true;saveState();updateBadgeExport();
+  toast('WhatsApp dibuka ✓');
+}
+
+/* ========== EXCEL (core-export.js — Lapis 1, aoa/rumus tetap custom) ========== */
+// Nama file kini diminta lewat CoreExport.unduh() yang otomatis memakai CoreConfirm.show
+// sebagai dialognya (menggantikan modal-filename & mintaNamaFile manual sebelumnya).
+async function downloadXLSX(){
+  if(!entries.length)return;
+
+  const {saldo:saldoAwal,tanggal:tglAwal}=getSaldoAwalHariIni();
+  const adaSaldoAwal=tglAwal!==null&&saldoAwal!==0;
+
+  const header=['No','Tanggal','Subject','Detail','Keterangan','Debit','Kredit','Saldo','Petugas'];
+  const aoa=[header];
+
+  // [BARU] Baris saldo awal jika ada — tidak masuk Total, kolom Debit/Kredit kosong
+  if(adaSaldoAwal){
+    aoa.push(['—',tglAwal,'Saldo Awal','Saldo akhir hari sebelumnya','','','',saldoAwal,'—']);
+  }
+
+  entries.forEach((e,i)=>{
+    aoa.push([i+1,e.tanggal,e.subject,e.detail,e.ket,e.debit||0,e.kredit||0,null,e.petugas]);
+  });
+
+  // Baris TOTAL — hanya sum transaksi hari ini (bukan saldo awal)
+  aoa.push(['','','','','TOTAL',null,null,null,'']);
+
+  const n=entries.length;
+  // Offset row: jika ada baris saldo awal, transaksi mulai di row 3 (1-indexed), else row 2
+  const dataStartRow=adaSaldoAwal?3:2;
+  const saldoAwalRow=adaSaldoAwal?2:null;
+
+  const ws=CoreExport.buatSheet(aoa, [5,12,16,16,20,13,13,13,14]);
+
+  // Formula saldo berjalan: mulai dari saldoAwal sebagai titik nol
+  for(let i=0;i<n;i++){
+    const r=dataStartRow+i;
+    const prevSaldo=i===0
+      ? (adaSaldoAwal ? `H${saldoAwalRow}` : '0')
+      : `H${r-1}`;
+    ws[`H${r}`]={t:'n',f:`${prevSaldo}+F${r}-G${r}`};
+  }
+
+  // Baris TOTAL: sum hanya transaksi hari ini
+  const tr=dataStartRow+n;
+  ws[`F${tr}`]={t:'n',f:`SUM(F${dataStartRow}:F${tr-1})`};
+  ws[`G${tr}`]={t:'n',f:`SUM(G${dataStartRow}:G${tr-1})`};
+  ws[`H${tr}`]={t:'n',f:`H${tr-1}`}; // saldo akhir = saldo baris terakhir
+
+  const outlet=getNamaOutlet();
+  await CoreExport.unduh({
+    sheets: [{ nama:'Kas Harian', ws }],
+    namaFileDefault: `RO_FC_${outlet}_${todayStr}`,
+    confirm: CoreConfirm.show,
+    onSelesai: async ()=>{
+      exportedExcel=true;saveState();updateBadgeExport();
+      toast('Excel diunduh ✓');
+    }
+  });
+}
+
+/* ========== BACKUP & RESTORE ========== */
+// [DIUBAH] backupJSON sekarang menampilkan modal konfirmasi dulu (jumlah hari yang akan dibackup),
+// proses build & unduh file sebenarnya baru jalan di konfirmasiBackup() setelah user tekan "Unduh".
+async function backupJSON(){
+  const arsipKeys=getAllArsipKeys();
+  const total=arsipKeys.length+(entries.length?1:0);
+  if(!total){toast('Tidak ada data untuk dibackup');return;}
+  const ok=await CoreConfirm.show({
+    title:'Backup Data?',
+    message:`Akan diunduh sebagai file .json berisi ${total} hari data (arsip + hari ini). Simpan sebagai cadangan.`,
+    confirmText:'Unduh'
+  });
+  if(!ok)return;
+  const backup={versi:1,dibuat:new Date().toISOString(),outlet:'Fried Chicken',hariIni:{tanggal:todayStr,entries,exportedExcel,exportedWA},arsip:{}};
+  arsipKeys.forEach(k=>{
+    try{const d=JSON.parse(localStorage.getItem(k));if(d)backup.arsip[k]=d;}catch(e){}
+  });
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const outlet=(getNamaOutlet()||'').replace(/[\/\\:*?"<>|]/g,'-');
+  a.href=url;a.download=`backup_RO_FC_${outlet?outlet+'_':''}${todayStr}.json`;a.click();URL.revokeObjectURL(url);
+  localStorage.setItem(LAST_BACKUP_KEY,Date.now().toString());
+  updateBackupReminder();
+  toast(`Backup diunduh (${total} hari)`);
+}
+
+function restoreJSON(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const backup=JSON.parse(e.target.result);
+      if(!backup.hariIni&&!backup.arsip)throw new Error('Format tidak valid');
+      let restored=0;
+      if(backup.arsip){
+        Object.keys(backup.arsip).forEach(k=>{
+          if(!localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify(backup.arsip[k]));restored++;}
+        });
+      }
+      if(backup.hariIni&&!entries.length&&Array.isArray(backup.hariIni.entries)&&backup.hariIni.entries.length){
+        entries=backup.hariIni.entries;
+        idCounter=entries.reduce((m,e)=>Math.max(m,e.id),0)+1;
+        exportedExcel=backup.hariIni.exportedExcel??backup.hariIni.exported??false;
+        exportedWA=backup.hariIni.exportedWA??backup.hariIni.exported??false;
+        calcSaldo();updateSummary();renderList();saveState();
+        restored++;
+      }
+      if(restored>0){
+        // [BARU] arsip berubah -> saldo awal & statistik nominal harus dihitung ulang dari data terbaru
+        invalidateCacheSaldoAwal();
+        localStorage.removeItem(STAT_NOMINAL_KEY);
+        calcSaldo();updateSummary();renderList();
+      }
+      event.target.value='';
+      toast(`Restore selesai: ${restored} data dipulihkan`);
+    }catch(err){toast('Gagal baca file: '+err.message);event.target.value='';}
+  };
+  reader.readAsText(file);
+}
+
+/* ========== HAPUS SEMUA DATA (core-confirm.js — requireText) ========== */
+async function hapusSemuaData(){
+  const arsipKeys=getAllArsipKeys();
+  const total=arsipKeys.length+(entries.length?1:0);
+  if(!total){toast('Tidak ada data untuk dihapus');return;}
+  const hasil=await CoreConfirm.show({
+    title:'Hapus Semua Data?',
+    message:`Seluruh data dari ${total} hari akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.`,
+    requireText:'HAPUS',
+    confirmText:'Hapus Semua',
+    danger:true
+  });
+  if(hasil!=='HAPUS')return;
+  arsipKeys.forEach(k=>localStorage.removeItem(k));
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(STAT_NOMINAL_KEY);
+  entries=[];idCounter=1;exportedExcel=false;exportedWA=false;
+  invalidateCacheSaldoAwal();
+  calcSaldo();updateSummary();renderList();
+  toast('Semua data dihapus');
+}
+
+/* ========== EXPORT RIWAYAT ========== */
+function getArsipDalamRentang(dari,sampai){
+  const hasil=[];
+  getAllArsipKeys().forEach(k=>{
+    try{
+      const d=JSON.parse(localStorage.getItem(k));
+      if(d&&d.tanggal&&d.tanggal>=dari&&d.tanggal<=sampai&&Array.isArray(d.entries)){
+        hasil.push({
+          tanggal:d.tanggal,
+          entries:d.entries,
+          exportedExcel:d.exportedExcel??d.exported??false,
+          exportedWA:d.exportedWA??d.exported??false
+        });
+      }
+    }catch(e){}
+  });
+  if(entries.length&&todayStr>=dari&&todayStr<=sampai){
+    hasil.push({tanggal:todayStr,entries,exportedExcel,exportedWA});
+  }
+  hasil.sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+  return hasil;
+}
+
+function previewRiwayat(){
+  const dari=document.getElementById('riwayat-dari').value;
+  const sampai=document.getElementById('riwayat-sampai').value;
+  const el=document.getElementById('status-riwayat');
+  if(!dari||!sampai){el.textContent='';return;}
+  if(dari>sampai){el.textContent='Tanggal awal tidak boleh lebih besar dari tanggal akhir';return;}
+  const hariList=getArsipDalamRentang(dari,sampai);
+  el.textContent=hariList.length?`Ditemukan ${hariList.length} hari arsip dalam rentang ini`:'Tidak ada arsip dalam rentang tanggal tersebut';
+}
+
+// Cari saldo akhir dari arsip SEBELUM tanggal 'dari' — untuk titik awal riwayat
+function getSaldoSebelumRentang(dari){
+  // Kumpulkan semua arsip yang tanggalnya < dari, ambil yang terbaru
+  const kandidat=[];
+  getAllArsipKeys().forEach(k=>{
+    try{
+      const d=JSON.parse(localStorage.getItem(k));
+      if(d&&d.tanggal&&d.tanggal<dari&&Array.isArray(d.entries)&&d.entries.length){
+        kandidat.push(d);
+      }
+    }catch(e){}
+  });
+  // Sertakan hari ini kalau tanggalnya sebelum rentang (edge case)
+  if(entries.length&&todayStr<dari)kandidat.push({tanggal:todayStr,entries});
+  if(!kandidat.length)return{saldo:0,tanggal:null};
+  // Ambil yang paling dekat sebelum 'dari'
+  kandidat.sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  const arsipTerdekat=kandidat[0];
+  let s=0;
+  arsipTerdekat.entries.forEach(e=>{s=s+(e.debit||0)-(e.kredit||0);});
+  return{saldo:s,tanggal:arsipTerdekat.tanggal};
+}
+
+async function exportRiwayat(){
+  const dari=document.getElementById('riwayat-dari').value;
+  const sampai=document.getElementById('riwayat-sampai').value;
+  if(!dari||!sampai){toast('Pilih kedua tanggal terlebih dahulu');return;}
+  if(dari>sampai){toast('Tanggal awal tidak boleh lebih besar dari tanggal akhir');return;}
+  const hariList=getArsipDalamRentang(dari,sampai);
+  if(!hariList.length){toast('Tidak ada data arsip dalam rentang tanggal tersebut');return;}
+  const outlet=getNamaOutlet();
+
+  // Saldo awal sebelum rentang (Opsi B dengan fallback 0)
+  const{saldo:saldoAwalRentang,tanggal:tglSebelum}=getSaldoSebelumRentang(dari);
+
+  // --- Sheet 1: Rekap Harian ---
+  // Hitung saldo akhir per hari secara kumulatif (nyambung antar hari)
+  const rekapAoa=[['Tanggal','Jumlah Transaksi','Total Debit','Total Kredit','Saldo Akhir Hari','Petugas Terakhir','Status Excel','Status WA']];
+  let saldoKumulatif=saldoAwalRentang;
+  hariList.forEach(h=>{
+    const td=h.entries.reduce((a,e)=>a+e.debit,0);
+    const tk=h.entries.reduce((a,e)=>a+e.kredit,0);
+    saldoKumulatif=saldoKumulatif+td-tk;
+    const pet=h.entries.length?(h.entries[h.entries.length-1].petugas||'-'):'-';
+    rekapAoa.push([h.tanggal,h.entries.length,td,tk,saldoKumulatif,pet,h.exportedExcel?'Sudah':'Belum',h.exportedWA?'Sudah':'Belum']);
+  });
+  rekapAoa.push(['TOTAL','','','','','','','']);
+  const nHari=hariList.length;
+  const trR=nHari+2;
+  const ws1=CoreExport.buatSheet(rekapAoa, [12,14,13,13,14,16,11,11]);
+  ws1[`B${trR}`]={t:'n',f:`SUM(B2:B${nHari+1})`};
+  ws1[`C${trR}`]={t:'n',f:`SUM(C2:C${nHari+1})`};
+  ws1[`D${trR}`]={t:'n',f:`SUM(D2:D${nHari+1})`};
+  // Saldo Akhir TOTAL = saldo baris terakhir (bukan sum — saldo adalah posisi, bukan akumulasi)
+  ws1[`E${trR}`]={t:'n',f:`E${nHari+1}`};
+
+  // --- Sheet 2: Detail Transaksi ---
+  // Tambah baris Saldo Awal jika ada arsip sebelum rentang
+  const detailAoa=[['No','Tanggal','Subject','Detail','Keterangan','Debit','Kredit','Saldo','Petugas']];
+  const adaSaldoAwalRentang=tglSebelum!==null&&saldoAwalRentang!==0;
+  if(adaSaldoAwalRentang){
+    detailAoa.push(['—',tglSebelum,'Saldo Awal','Saldo akhir sebelum rentang','','','',saldoAwalRentang,'—']);
+  }
+
+  let rowPtr=adaSaldoAwalRentang?3:2; // row 2 = header saldo awal jika ada, else langsung data
+  let no=1;
+  hariList.forEach(h=>{
+    h.entries.forEach(e=>{
+      detailAoa.push([no++,e.tanggal,e.subject,e.detail,e.ket,e.debit||0,e.kredit||0,null,e.petugas]);
+      rowPtr++;
+    });
+  });
+
+  // Formula saldo berjalan — nyambung dari baris pertama sampai terakhir tanpa reset
+  const totalRows=rowPtr-1;
+  const dataStartRow=adaSaldoAwalRentang?3:2;
+  const saldoAwalRow=adaSaldoAwalRentang?2:null;
+
+  // Baris TOTAL di sheet detail
+  const trD=totalRows+1;
+  detailAoa.push(['','','','','TOTAL',null,null,null,'']);
+
+  const ws2=CoreExport.buatSheet(detailAoa, [5,12,16,16,20,13,13,13,14]);
+  for(let r=dataStartRow;r<=totalRows;r++){
+    const prevSaldo=r===dataStartRow
+      ?(adaSaldoAwalRentang?`H${saldoAwalRow}`:'0')
+      :`H${r-1}`;
+    ws2[`H${r}`]={t:'n',f:`${prevSaldo}+F${r}-G${r}`};
+  }
+  ws2[`F${trD}`]={t:'n',f:`SUM(F${dataStartRow}:F${totalRows})`};
+  ws2[`G${trD}`]={t:'n',f:`SUM(G${dataStartRow}:G${totalRows})`};
+  ws2[`H${trD}`]={t:'n',f:`H${totalRows}`}; // saldo akhir = posisi saldo baris terakhir
+
+  await CoreExport.unduh({
+    sheets: [
+      { nama:'Rekap Harian', ws: ws1 },
+      { nama:'Detail Transaksi', ws: ws2 }
+    ],
+    namaFileDefault: `Riwayat_RO_FC_${outlet?outlet+'_':''}${dari}_sd_${sampai}`,
+    confirm: CoreConfirm.show,
+    onSelesai: async ()=>{
+      toast(`Riwayat diexport (${hariList.length} hari)${tglSebelum?' · Saldo awal dari '+tglSebelum:''}`);
+    }
+  });
+}
+
+/* ========== PIN (core-pin.js) ========== */
+// PIN diganti dari implementasi manual jadi CorePin — storageKey dipertahankan
+// sama (PIN_KEY) supaya PIN yang sudah dibuat user sebelumnya tetap berlaku.
+CorePin.init({
+  storageKey: PIN_KEY,
+  onUnlocked: function(){ bukaPanel(); }
+});
+function bukaPin(tujuan){ CorePin.open(tujuan||'setting'); }
+function gantiPIN(){ tutupPanel(); CorePin.change(); }
+
+/* ========== PANEL ========== */
+function bukaPanel(){
+  const outlet=getNamaOutlet();
+  const nomor=getNomorWA();
+  if(outlet)document.getElementById('input-outlet').value=outlet;
+  if(nomor)document.getElementById('input-nomor-wa').value=nomor;
+  renderKelolaPetugas(); // [BARU]
+  document.getElementById('panel-overlay').classList.add('show');
+}
+
+function tutupPanel(){
+  document.getElementById('panel-overlay').classList.remove('show');
+}
+
+/* ========== TOAST (core-toast.js) ========== */
+function toast(msg){ CoreToast.show(msg); }
+
+/* ========== INIT ========== */
+loadState();
+autoArsipkanJikaGantiHari();
+calcSaldo();
+updateSummary(); // [DIUBAH] updateSummary() kini juga memanggil updateBackupReminder() di dalamnya
+renderList();
+muatSemuaDatalist();
+renderPilihanPetugasForm(); // [BARU]
+syncDebitKredit(); // [BARU]
+</script>
+</html>
