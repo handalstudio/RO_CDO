@@ -1,4 +1,4 @@
-const CACHE = 'RO_FC-v1.0.0';
+const CACHE = 'RO_FC-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,11 @@ const ASSETS = [
   './core-settings.js',
   './core-wa.js',
   './core-pin.js',
-  './core-export.js'
+  './core-export.js',
+  './core-db.js',
+  './core-roster.js',
+  './core-ledger.js',
+  './core-backup.js'
 ];
 
 // Install: cache semua aset inti
@@ -45,8 +49,6 @@ self.addEventListener('fetch', e => {
       }).catch(() => caches.match('./index.html')))
     );
   } else {
-    // Aset eksternal (font, ikon Flaticon): coba network dulu, simpan ke cache bila sukses,
-    // fallback ke cache bila offline/gagal
     e.respondWith(
       fetch(e.request).then(res => {
         const copy = res.clone();
